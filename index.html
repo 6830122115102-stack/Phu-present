@@ -77,8 +77,9 @@
             scrollbar-width: none;
             -ms-overflow-style: none;
             opacity: 0;
+            visibility: hidden;
             transform: translateX(60px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
+            transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s 0.45s;
             pointer-events: none;
             display: flex;
             justify-content: center;
@@ -88,18 +89,24 @@
         }
         .slide.active {
             opacity: 1;
+            visibility: visible;
             transform: translateX(0);
             pointer-events: auto;
+            transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s 0s;
         }
         .slide.exit-left {
             opacity: 0;
             transform: translateX(-60px);
         }
+        .slide.exit-right {
+            opacity: 0;
+            transform: translateX(60px);
+        }
 
         .slide-inner {
             max-width: 780px;
             width: 100%;
-            padding: 60px 28px 100px;
+            padding: clamp(24px, 5vh, 60px) clamp(16px, 4vw, 28px) 80px;
         }
 
         /* ===== NAVIGATION ===== */
@@ -172,9 +179,9 @@
 
         /* ===== HEADER ===== */
         .header {
-            padding-bottom: 48px;
+            padding-bottom: clamp(24px, 4vh, 48px);
             border-bottom: 1px solid var(--border);
-            margin-bottom: 48px;
+            margin-bottom: clamp(24px, 4vh, 48px);
             opacity: 0;
             animation: slideIn 0.8s ease forwards;
         }
@@ -182,11 +189,11 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 24px;
+            margin-bottom: clamp(12px, 2vh, 24px);
         }
         .unit-num {
             font-family: 'Playfair Display', serif;
-            font-size: 48px;
+            font-size: clamp(32px, 6vw, 48px);
             font-weight: 900;
             color: var(--accent-mint);
             line-height: 1;
@@ -205,7 +212,7 @@
         }
         .header h1 {
             font-family: 'Playfair Display', serif;
-            font-size: 42px;
+            font-size: clamp(26px, 5vw, 42px);
             font-weight: 900;
             color: var(--text);
             line-height: 1.2;
@@ -225,8 +232,8 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 24px 28px;
-            margin-bottom: 44px;
+            padding: clamp(16px, 3vw, 24px) clamp(18px, 3vw, 28px);
+            margin-bottom: clamp(24px, 4vh, 44px);
             position: relative;
             overflow: hidden;
             opacity: 0;
@@ -264,7 +271,7 @@
 
         /* ===== SECTION ===== */
         .section {
-            margin-bottom: 52px;
+            margin-bottom: clamp(28px, 5vh, 52px);
             opacity: 0;
             animation: slideIn 0.8s ease forwards;
         }
@@ -292,7 +299,7 @@
 
         .sec-header h2 {
             font-family: 'Playfair Display', serif;
-            font-size: 24px;
+            font-size: clamp(18px, 3vw, 24px);
             font-weight: 700;
             color: var(--text);
         }
@@ -441,12 +448,12 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 36px 32px;
-            margin-bottom: 32px;
+            padding: clamp(20px, 3vw, 36px) clamp(18px, 3vw, 32px);
+            margin-bottom: clamp(20px, 3vh, 32px);
         }
         .para-text {
             font-family: 'Playfair Display', serif;
-            font-size: 17px;
+            font-size: clamp(14px, 2vw, 17px);
             line-height: 2.1;
             color: var(--text-soft);
         }
@@ -497,10 +504,10 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 24px 28px;
+            padding: clamp(14px, 2vw, 24px) clamp(16px, 2vw, 28px);
             display: grid;
             grid-template-columns: 48px 1fr;
-            gap: 20px;
+            gap: clamp(12px, 2vw, 20px);
             transition: border-color 0.3s ease, transform 0.3s ease;
         }
         .ans-card:hover { transform: translateX(4px); }
@@ -578,20 +585,23 @@
         }
 
         @media (max-width: 600px) {
-            .slide-inner { padding: 32px 18px 80px; }
-            .header h1 { font-size: 30px; }
-            .unit-num { font-size: 36px; }
-            .sec-header h2 { font-size: 20px; }
-            .para-card { padding: 24px 20px; }
-            .ans-card {
-                grid-template-columns: 40px 1fr;
-                padding: 18px 20px;
-            }
-            .legend-bar {
-                flex-direction: column;
-                gap: 8px;
-            }
-            .nav-btn { padding: 6px 16px; font-size: 13px; }
+            .ans-card { grid-template-columns: 40px 1fr; }
+            .legend-bar { flex-direction: column; gap: 8px; }
+            .nav-btn { padding: 6px 14px; font-size: 12px; }
+            .nav-bar { gap: 10px; }
+            .elem-body { padding: 16px 16px 16px 0; }
+            .skill-intro { padding: 18px; }
+            .elem-examples { padding: 12px 14px; }
+            .ans-num { width: 40px; height: 40px; font-size: 16px; }
+        }
+
+        @media (max-height: 700px) {
+            .slide-inner { padding-top: 16px; padding-bottom: 70px; }
+            .header { padding-bottom: 16px; margin-bottom: 16px; }
+            .section { margin-bottom: 20px; }
+            .objective { margin-bottom: 20px; padding: 14px 18px; }
+            .sec-header { margin-bottom: 14px; }
+            .answers-grid { gap: 10px; }
         }
     </style>
 </head>
@@ -825,6 +835,7 @@
 
     <script>
         let currentPage = 0;
+        let isAnimating = false;
         const totalPages = 4;
         const slides = document.querySelectorAll('.slide');
         const dots = document.querySelectorAll('.nav-dot');
@@ -833,39 +844,42 @@
         const pageLabel = document.getElementById('pageLabel');
 
         function goToPage(index) {
-            if (index < 0 || index >= totalPages || index === currentPage) return;
+            if (index < 0 || index >= totalPages || index === currentPage || isAnimating) return;
+            isAnimating = true;
 
-            // Exit current slide
-            slides[currentPage].classList.remove('active');
-            slides[currentPage].classList.add(index > currentPage ? 'exit-left' : '');
+            const oldPage = currentPage;
+            const goingForward = index > oldPage;
+
+            // Exit current slide with direction
+            slides[oldPage].classList.remove('active');
+            slides[oldPage].classList.add(goingForward ? 'exit-left' : 'exit-right');
 
             // Reset scroll position of new slide
             slides[index].scrollTop = 0;
 
-            // Small delay for transition
+            // Activate new slide
+            currentPage = index;
+            slides[currentPage].classList.add('active');
+
+            // Re-trigger animations
+            const animated = slides[currentPage].querySelectorAll('.header, .objective, .section, .footer');
+            animated.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight;
+                el.style.animation = '';
+            });
+
+            // Update UI
+            dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === totalPages - 1;
+            pageLabel.textContent = (currentPage + 1) + ' / ' + totalPages;
+
+            // Clean up old slide after transition
             setTimeout(() => {
-                slides[currentPage].classList.remove('exit-left');
-                currentPage = index;
-
-                // Activate new slide
-                slides[currentPage].classList.add('active');
-
-                // Re-trigger animations
-                const animated = slides[currentPage].querySelectorAll('.header, .objective, .section, .footer');
-                animated.forEach(el => {
-                    el.style.animation = 'none';
-                    el.offsetHeight; // force reflow
-                    el.style.animation = '';
-                });
-
-                // Update dots
-                dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
-
-                // Update buttons
-                prevBtn.disabled = currentPage === 0;
-                nextBtn.disabled = currentPage === totalPages - 1;
-                pageLabel.textContent = (currentPage + 1) + ' / ' + totalPages;
-            }, 50);
+                slides[oldPage].classList.remove('exit-left', 'exit-right');
+                isAnimating = false;
+            }, 500);
         }
 
         function changePage(dir) {
