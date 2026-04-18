@@ -7,31 +7,29 @@
     <title>Unit 1 — การเขียน: ย่อหน้าเชิงพรรณนา</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Sarabun:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
-         :root {
-            --bg: #111111;
-            --surface: #1A1A1A;
-            --surface-2: #222222;
-            --surface-3: #2A2A2A;
-            --text: #E8E4DF;
-            --text-soft: #B0AAA2;
-            --text-muted: #706B63;
-            --accent-mint: #7EDDC2;
-            --accent-mint-dim: rgba(126, 221, 194, 0.1);
-            --accent-rose: #E88B8B;
-            --accent-rose-dim: rgba(232, 139, 139, 0.1);
-            --accent-sky: #8BB8E8;
-            --accent-sky-dim: rgba(139, 184, 232, 0.1);
-            --accent-amber: #E8C87E;
-            --accent-amber-dim: rgba(232, 200, 126, 0.1);
-            --border: #333;
-            --radius: 12px;
+        :root {
+            --bg: #0e0e10;
+            --surface: #18181b;
+            --surface-2: #1f1f23;
+            --surface-3: #27272b;
+            --text: #e4e4e7;
+            --text-soft: #a1a1aa;
+            --text-muted: #63636e;
+            --accent-mint: #6ee7b7;
+            --accent-mint-dim: rgba(110, 231, 183, 0.1);
+            --accent-rose: #fda4af;
+            --accent-rose-dim: rgba(253, 164, 175, 0.1);
+            --accent-sky: #93c5fd;
+            --accent-sky-dim: rgba(147, 197, 253, 0.1);
+            --accent-amber: #fcd34d;
+            --accent-amber-dim: rgba(252, 211, 77, 0.1);
+            --border: rgba(255,255,255,0.08);
+            --border-hover: rgba(255,255,255,0.14);
+            --radius: 16px;
+            --radius-sm: 10px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         /* ===== HIDE SCROLLBAR ===== */
         html, body {
@@ -39,74 +37,48 @@
             scrollbar-width: none;
             -ms-overflow-style: none;
         }
-        html::-webkit-scrollbar,
-        body::-webkit-scrollbar {
-            display: none;
-        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
         body {
             font-family: 'Sarabun', sans-serif;
             background: var(--bg);
             color: var(--text);
-            line-height: 1.8;
+            line-height: 1.75;
             height: 100vh;
+            height: 100dvh;
             width: 100vw;
         }
 
-        /* ===== GRAIN OVERLAY ===== */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-            pointer-events: none;
-            z-index: 9999;
-        }
-
-        /* ===== PAGE SYSTEM ===== */
+        /* ===== SLIDE SYSTEM ===== */
         .slide {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
+            display: none;
             overflow-y: auto;
             scrollbar-width: none;
             -ms-overflow-style: none;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateX(60px);
-            transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s 0.45s;
-            pointer-events: none;
-            display: flex;
             justify-content: center;
+            padding-bottom: 64px;
         }
-        .slide::-webkit-scrollbar {
-            display: none;
+        .slide::-webkit-scrollbar { display: none; }
+        .slide.active { display: flex; }
+
+        /* fade + direction animations */
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to   { opacity: 1; transform: translateX(0); }
         }
-        .slide.active {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(0);
-            pointer-events: auto;
-            transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s 0s;
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to   { opacity: 1; transform: translateX(0); }
         }
-        .slide.exit-left {
-            opacity: 0;
-            transform: translateX(-60px);
-        }
-        .slide.exit-right {
-            opacity: 0;
-            transform: translateX(60px);
-        }
+        .slide.enter-forward  { animation: fadeInRight 0.4s ease both; }
+        .slide.enter-backward { animation: fadeInLeft  0.4s ease both; }
 
         .slide-inner {
-            max-width: 780px;
+            max-width: 760px;
             width: 100%;
-            padding: clamp(24px, 5vh, 60px) clamp(16px, 4vw, 28px) 80px;
+            padding: clamp(28px, 6vh, 64px) clamp(18px, 5vw, 32px) 80px;
         }
 
         /* ===== NAVIGATION ===== */
@@ -116,13 +88,14 @@
             left: 0;
             right: 0;
             height: 56px;
-            background: rgba(17,17,17,0.92);
-            backdrop-filter: blur(12px);
+            background: rgba(14,14,16,0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border-top: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 16px;
+            gap: clamp(12px, 3vw, 20px);
             z-index: 1000;
         }
         .nav-btn {
@@ -130,168 +103,158 @@
             border: 1px solid var(--border);
             color: var(--text-soft);
             font-family: 'Sarabun', sans-serif;
-            font-size: 14px;
+            font-size: clamp(12px, 1.6vw, 14px);
             font-weight: 600;
-            padding: 8px 24px;
+            padding: 7px clamp(14px, 2.5vw, 24px);
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.2s ease;
+            user-select: none;
         }
-        .nav-btn:hover {
+        .nav-btn:hover:not(:disabled) {
             background: var(--surface-3);
             color: var(--text);
             border-color: var(--accent-mint);
         }
-        .nav-btn:disabled {
-            opacity: 0.3;
-            cursor: default;
-        }
-        .nav-btn:disabled:hover {
-            background: var(--surface-2);
-            color: var(--text-soft);
-            border-color: var(--border);
-        }
-        .nav-indicator {
+        .nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+        .nav-dots {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             align-items: center;
         }
         .nav-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: var(--border);
+            background: var(--border-hover);
             transition: all 0.3s ease;
             cursor: pointer;
+            border: none;
         }
         .nav-dot.active {
             background: var(--accent-mint);
-            box-shadow: 0 0 8px rgba(126, 221, 194, 0.4);
+            width: 22px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(110, 231, 183, 0.35);
         }
         .page-label {
-            font-size: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
             color: var(--text-muted);
-            font-weight: 600;
             letter-spacing: 1px;
-            min-width: 60px;
+            min-width: 44px;
             text-align: center;
         }
 
-        /* ===== HEADER ===== */
+        /* ===== HEADER (Page 1) ===== */
         .header {
-            padding-bottom: clamp(24px, 4vh, 48px);
+            padding-bottom: clamp(28px, 5vh, 52px);
+            margin-bottom: clamp(28px, 5vh, 52px);
             border-bottom: 1px solid var(--border);
-            margin-bottom: clamp(24px, 4vh, 48px);
-            opacity: 0;
-            animation: slideIn 0.8s ease forwards;
         }
         .header-top {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: clamp(12px, 2vh, 24px);
+            gap: 14px;
+            margin-bottom: clamp(16px, 3vh, 28px);
         }
         .unit-num {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(32px, 6vw, 48px);
+            font-size: clamp(40px, 8vw, 64px);
             font-weight: 900;
             color: var(--accent-mint);
             line-height: 1;
         }
-        .unit-line {
-            width: 40px;
-            height: 2px;
-            background: var(--border);
-        }
+        .unit-line { width: 36px; height: 2px; background: var(--border-hover); }
         .unit-label {
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--text-muted);
         }
         .header h1 {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(26px, 5vw, 42px);
+            font-size: clamp(28px, 5.5vw, 46px);
             font-weight: 900;
             color: var(--text);
             line-height: 1.2;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
-        .header h1 span {
-            color: var(--accent-mint);
-        }
+        .header h1 span { color: var(--accent-mint); }
         .header-sub {
-            font-size: 17px;
+            font-size: clamp(15px, 2vw, 18px);
             color: var(--text-soft);
             font-weight: 300;
         }
 
-        /* ===== OBJECTIVE ===== */
-        .objective {
+        /* ===== GLASS CARD ===== */
+        .glass-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: clamp(16px, 3vw, 24px) clamp(18px, 3vw, 28px);
-            margin-bottom: clamp(24px, 4vh, 44px);
+            padding: clamp(18px, 3vw, 28px) clamp(20px, 3vw, 32px);
             position: relative;
             overflow: hidden;
-            opacity: 0;
-            animation: slideIn 0.8s 0.1s ease forwards;
         }
-        .objective::before {
+        .glass-card::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
-            width: 3px;
-            height: 100%;
-            background: linear-gradient(to bottom, var(--accent-mint), var(--accent-sky));
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+        }
+
+        /* ===== OBJECTIVE ===== */
+        .objective {
+            margin-bottom: clamp(28px, 5vh, 48px);
+        }
+        .objective .accent-bar {
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: linear-gradient(180deg, var(--accent-mint), var(--accent-sky));
+            border-radius: 0 2px 2px 0;
         }
         .obj-tag {
+            font-family: 'Fira Code', monospace;
             font-size: 10px;
-            font-weight: 800;
+            font-weight: 600;
             letter-spacing: 3px;
             text-transform: uppercase;
             color: var(--accent-mint);
-            margin-bottom: 8px;
+            margin-bottom: 12px;
         }
         .objective p {
-            font-size: 15px;
+            font-size: clamp(14px, 1.8vw, 15px);
             color: var(--text-soft);
-            padding-left: 12px;
+            padding-left: 14px;
         }
         .objective .thai {
-            font-size: 14px;
+            font-size: clamp(13px, 1.6vw, 14px);
             color: var(--text-muted);
-            margin-top: 6px;
+            margin-top: 8px;
             font-style: italic;
-            padding-left: 12px;
         }
 
-        /* ===== SECTION ===== */
-        .section {
-            margin-bottom: clamp(28px, 5vh, 52px);
-            opacity: 0;
-            animation: slideIn 0.8s ease forwards;
-        }
-        .section:nth-child(2) { animation-delay: 0.15s; }
-        .section:nth-child(3) { animation-delay: 0.25s; }
-
+        /* ===== SECTION TITLE ===== */
         .sec-header {
             display: flex;
             align-items: center;
             gap: 14px;
-            margin-bottom: 24px;
+            margin-bottom: clamp(18px, 3vh, 28px);
         }
         .sec-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
+            width: 46px; height: 46px;
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            font-size: 22px;
             flex-shrink: 0;
         }
         .sec-icon.mint { background: var(--accent-mint-dim); }
@@ -299,17 +262,17 @@
 
         .sec-header h2 {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(18px, 3vw, 24px);
+            font-size: clamp(20px, 3.5vw, 26px);
             font-weight: 700;
             color: var(--text);
         }
         .sec-header h2 .thai-sm {
             display: block;
             font-family: 'Sarabun', sans-serif;
-            font-size: 14px;
+            font-size: clamp(12px, 1.5vw, 14px);
             font-weight: 400;
             color: var(--text-muted);
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         /* ===== SKILL PANEL ===== */
@@ -320,24 +283,23 @@
             overflow: hidden;
         }
         .skill-intro {
-            padding: 28px;
+            padding: clamp(18px, 3vw, 28px);
             border-bottom: 1px solid var(--border);
-            font-size: 15px;
+            font-size: clamp(14px, 1.8vw, 15px);
             color: var(--text-soft);
         }
         .skill-intro .thai {
             color: var(--text-muted);
-            font-size: 14px;
-            margin-top: 8px;
+            font-size: clamp(13px, 1.6vw, 14px);
+            margin-top: 10px;
         }
 
         /* ELEMENT ROW */
         .elem-row {
             display: grid;
-            grid-template-columns: 56px 1fr;
-            gap: 0;
+            grid-template-columns: 48px 1fr;
             border-bottom: 1px solid var(--border);
-            transition: background 0.3s ease;
+            transition: background 0.25s ease;
         }
         .elem-row:last-child { border-bottom: none; }
         .elem-row:hover { background: var(--surface-2); }
@@ -349,22 +311,25 @@
         }
         .elem-stripe {
             width: 3px;
-            margin: 16px auto;
+            margin: 18px auto;
             border-radius: 2px;
         }
         .stripe-ts { background: var(--accent-rose); }
         .stripe-ss { background: var(--accent-mint); }
         .stripe-cs { background: var(--accent-sky); }
 
-        .elem-body { padding: 24px 28px 24px 0; }
+        .elem-body {
+            padding: clamp(16px, 2.5vw, 24px) clamp(16px, 2.5vw, 28px) clamp(16px, 2.5vw, 24px) 0;
+        }
         .elem-tag {
             display: inline-block;
+            font-family: 'Fira Code', monospace;
             font-size: 10px;
-            font-weight: 800;
+            font-weight: 700;
             letter-spacing: 2px;
             text-transform: uppercase;
             padding: 3px 10px;
-            border-radius: 4px;
+            border-radius: 5px;
             margin-bottom: 8px;
         }
         .etag-ts { background: var(--accent-rose-dim); color: var(--accent-rose); }
@@ -372,28 +337,29 @@
         .etag-cs { background: var(--accent-sky-dim); color: var(--accent-sky); }
 
         .elem-title {
-            font-size: 16px;
+            font-size: clamp(14px, 2vw, 16px);
             font-weight: 700;
             color: var(--text);
             margin-bottom: 4px;
         }
         .elem-desc {
-            font-size: 14px;
+            font-size: clamp(13px, 1.6vw, 14px);
             color: var(--text-muted);
-            margin-bottom: 12px;
+            margin-bottom: 14px;
+            line-height: 1.7;
         }
         .elem-examples {
             background: var(--surface-3);
-            border-radius: 8px;
-            padding: 16px 18px;
+            border-radius: var(--radius-sm);
+            padding: clamp(12px, 2vw, 16px) clamp(14px, 2vw, 18px);
         }
         .elem-examples p {
             font-family: 'Playfair Display', serif;
-            font-size: 14px;
+            font-size: clamp(13px, 1.6vw, 14px);
             font-style: italic;
             color: var(--text-soft);
-            padding: 4px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
         }
         .elem-examples p:last-child { border-bottom: none; }
         .elem-examples strong {
@@ -402,43 +368,39 @@
             font-style: normal;
         }
 
-        /* ===== ACTIVITY A ===== */
+        /* ===== ACTIVITY ===== */
         .activity-instruction {
-            font-size: 15px;
+            font-size: clamp(14px, 1.8vw, 15px);
             color: var(--text-soft);
             margin-bottom: 8px;
         }
         .activity-instruction-thai {
-            font-size: 14px;
+            font-size: clamp(13px, 1.6vw, 14px);
             color: var(--text-muted);
-            margin-bottom: 28px;
+            margin-bottom: clamp(18px, 3vh, 28px);
             font-style: italic;
         }
 
         /* LEGEND BAR */
         .legend-bar {
             display: flex;
-            gap: 24px;
+            gap: clamp(14px, 2.5vw, 24px);
             flex-wrap: wrap;
-            padding: 14px 20px;
+            padding: 12px clamp(14px, 2vw, 20px);
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-bottom: 28px;
+            border-radius: var(--radius-sm);
+            margin-bottom: clamp(18px, 3vh, 28px);
         }
         .leg-item {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 12px;
+            font-size: clamp(11px, 1.4vw, 12px);
             font-weight: 600;
             color: var(--text-soft);
         }
-        .leg-bar {
-            width: 16px;
-            height: 4px;
-            border-radius: 2px;
-        }
+        .leg-bar { width: 14px; height: 3px; border-radius: 2px; }
         .lb-ts { background: var(--accent-rose); }
         .lb-ss { background: var(--accent-mint); }
         .lb-cs { background: var(--accent-sky); }
@@ -448,22 +410,21 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: clamp(20px, 3vw, 36px) clamp(18px, 3vw, 32px);
-            margin-bottom: clamp(20px, 3vh, 32px);
+            padding: clamp(22px, 4vw, 36px) clamp(20px, 3.5vw, 32px);
         }
         .para-text {
             font-family: 'Playfair Display', serif;
             font-size: clamp(14px, 2vw, 17px);
-            line-height: 2.1;
+            line-height: 2.2;
             color: var(--text-soft);
         }
+
         .hl {
-            position: relative;
             padding: 2px 6px;
-            border-radius: 4px;
-            transition: all 0.3s ease;
+            border-radius: 5px;
+            transition: filter 0.25s ease;
         }
-        .hl:hover { filter: brightness(1.2); }
+        .hl:hover { filter: brightness(1.25); }
         .hl-ts {
             background: var(--accent-rose-dim);
             border-bottom: 2px solid var(--accent-rose);
@@ -483,48 +444,47 @@
             display: inline-block;
             font-family: 'Fira Code', monospace;
             font-size: 9px;
-            font-weight: 500;
+            font-weight: 600;
             letter-spacing: 1px;
             padding: 1px 6px;
             border-radius: 3px;
             vertical-align: super;
-            margin-left: 3px;
+            margin-left: 4px;
         }
         .ht-ts { background: var(--accent-rose); color: var(--bg); }
         .ht-ss { background: var(--accent-mint); color: var(--bg); }
         .ht-cs { background: var(--accent-sky); color: var(--bg); }
 
-        /* ANSWER BREAKDOWN */
+        /* ===== ANSWER CARDS ===== */
         .answers-grid {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: clamp(12px, 2vh, 18px);
         }
         .ans-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: clamp(14px, 2vw, 24px) clamp(16px, 2vw, 28px);
+            padding: clamp(16px, 2.5vw, 24px) clamp(18px, 2.5vw, 28px);
             display: grid;
-            grid-template-columns: 48px 1fr;
-            gap: clamp(12px, 2vw, 20px);
-            transition: border-color 0.3s ease, transform 0.3s ease;
+            grid-template-columns: 44px 1fr;
+            gap: clamp(14px, 2vw, 20px);
+            transition: border-color 0.25s ease, transform 0.25s ease;
         }
         .ans-card:hover { transform: translateX(4px); }
-        .ans-card:nth-child(1):hover { border-color: var(--accent-rose); }
-        .ans-card:nth-child(2):hover { border-color: var(--accent-mint); }
-        .ans-card:nth-child(3):hover { border-color: var(--accent-mint); }
-        .ans-card:nth-child(4):hover { border-color: var(--accent-sky); }
+        .ans-card:nth-child(1):hover { border-color: rgba(253,164,175,0.4); }
+        .ans-card:nth-child(2):hover { border-color: rgba(110,231,183,0.4); }
+        .ans-card:nth-child(3):hover { border-color: rgba(110,231,183,0.4); }
+        .ans-card:nth-child(4):hover { border-color: rgba(147,197,253,0.4); }
 
         .ans-num {
-            width: 48px;
-            height: 48px;
+            width: 44px; height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Playfair Display', serif;
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 900;
         }
         .an-ts { background: var(--accent-rose-dim); color: var(--accent-rose); }
@@ -533,8 +493,8 @@
 
         .ans-type {
             font-family: 'Fira Code', monospace;
-            font-size: 11px;
-            font-weight: 500;
+            font-size: clamp(10px, 1.3vw, 11px);
+            font-weight: 600;
             letter-spacing: 2px;
             text-transform: uppercase;
             margin-bottom: 6px;
@@ -545,63 +505,43 @@
 
         .ans-sentence {
             font-family: 'Playfair Display', serif;
-            font-size: 15px;
+            font-size: clamp(14px, 1.8vw, 15px);
             font-style: italic;
             color: var(--text);
             margin-bottom: 10px;
-            line-height: 1.6;
+            line-height: 1.65;
         }
         .ans-reason {
-            font-size: 14px;
+            font-size: clamp(13px, 1.6vw, 14px);
             color: var(--text-muted);
-            line-height: 1.7;
+            line-height: 1.75;
         }
         .ans-reason .thai {
             display: block;
-            margin-top: 4px;
+            margin-top: 6px;
             font-style: italic;
-            color: var(--text-muted);
-            opacity: 0.8;
+            opacity: 0.85;
         }
 
         /* ===== FOOTER ===== */
         .footer {
             text-align: center;
-            padding-top: 40px;
-            margin-top: 20px;
+            padding-top: clamp(24px, 4vh, 40px);
+            margin-top: clamp(20px, 3vh, 32px);
             border-top: 1px solid var(--border);
-            opacity: 0;
-            animation: slideIn 0.8s 0.4s ease forwards;
         }
         .footer p {
             font-size: 12px;
             color: var(--text-muted);
         }
 
-        /* ===== ANIMATIONS ===== */
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(24px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 600px) {
-            .ans-card { grid-template-columns: 40px 1fr; }
-            .legend-bar { flex-direction: column; gap: 8px; }
-            .nav-btn { padding: 6px 14px; font-size: 12px; }
-            .nav-bar { gap: 10px; }
-            .elem-body { padding: 16px 16px 16px 0; }
-            .skill-intro { padding: 18px; }
-            .elem-examples { padding: 12px 14px; }
-            .ans-num { width: 40px; height: 40px; font-size: 16px; }
-        }
-
-        @media (max-height: 700px) {
-            .slide-inner { padding-top: 16px; padding-bottom: 70px; }
-            .header { padding-bottom: 16px; margin-bottom: 16px; }
-            .section { margin-bottom: 20px; }
-            .objective { margin-bottom: 20px; padding: 14px 18px; }
-            .sec-header { margin-bottom: 14px; }
-            .answers-grid { gap: 10px; }
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .ans-card { grid-template-columns: 36px 1fr; }
+            .ans-num { width: 36px; height: 36px; font-size: 15px; }
+            .legend-bar { flex-direction: column; gap: 6px; }
+            .elem-row { grid-template-columns: 40px 1fr; }
+            .nav-bar { height: 50px; }
         }
     </style>
 </head>
@@ -609,7 +549,7 @@
 <body>
 
     <!-- ===== PAGE 1: INTRO & OBJECTIVE ===== -->
-    <div class="slide active" id="slide-1">
+    <div class="slide active enter-forward" id="slide-0">
         <div class="slide-inner">
             <header class="header">
                 <div class="header-top">
@@ -621,7 +561,8 @@
                 <p class="header-sub">ทักษะการเขียน + เฉลย Activity A</p>
             </header>
 
-            <div class="objective">
+            <div class="glass-card objective">
+                <div class="accent-bar"></div>
                 <div class="obj-tag">▸ Objective — วัตถุประสงค์</div>
                 <p>At the end of this unit, you will write a paragraph that describes a trend and explains why it is popular.</p>
                 <p class="thai">เมื่อจบบทเรียนนี้ นักเรียนจะสามารถเขียนย่อหน้าที่อธิบายเทรนด์ต่าง ๆ และอธิบายว่าทำไมมันถึงได้รับความนิยม โดยใช้ข้อมูลจากบทอ่านและความคิดเห็นของตัวเอง</p>
@@ -630,75 +571,58 @@
     </div>
 
     <!-- ===== PAGE 2: WRITING SKILL ===== -->
-    <div class="slide" id="slide-2">
+    <div class="slide" id="slide-1">
         <div class="slide-inner">
-            <div class="section">
-                <div class="sec-header">
-                    <div class="sec-icon mint">📖</div>
-                    <h2>Writing a Descriptive Paragraph
-                        <span class="thai-sm">ทักษะการเขียน — การเขียนย่อหน้าเชิงพรรณนา</span>
-                    </h2>
+            <div class="sec-header">
+                <div class="sec-icon mint">📖</div>
+                <h2>Writing a Descriptive Paragraph
+                    <span class="thai-sm">ทักษะการเขียน — การเขียนย่อหน้าเชิงพรรณนา</span>
+                </h2>
+            </div>
+
+            <div class="skill-panel">
+                <div class="skill-intro">
+                    <p>When you write a <strong>descriptive paragraph</strong>, you give the reader information about your topic.</p>
+                    <p class="thai">เมื่อคุณเขียน descriptive paragraph (ย่อหน้าเชิงพรรณนา) คุณจะให้ข้อมูลเกี่ยวกับหัวข้อของคุณแก่ผู้อ่าน ย่อหน้าเชิงพรรณนาประกอบด้วยองค์ประกอบสำคัญ 3 ส่วน ดังนี้:</p>
                 </div>
 
-                <div class="skill-panel">
-                    <div class="skill-intro">
-                        <p>When you write a <strong>descriptive paragraph</strong>, you give the reader information about your topic.</p>
-                        <p class="thai">เมื่อคุณเขียน descriptive paragraph (ย่อหน้าเชิงพรรณนา) คุณจะให้ข้อมูลเกี่ยวกับหัวข้อของคุณแก่ผู้อ่าน ย่อหน้าเชิงพรรณนาประกอบด้วยองค์ประกอบสำคัญ 3 ส่วน ดังนี้:</p>
-                    </div>
-
-                    <!-- TOPIC SENTENCE -->
-                    <div class="elem-row">
-                        <div class="elem-side">
-                            <div class="elem-stripe stripe-ts"></div>
-                        </div>
-                        <div class="elem-body">
-                            <span class="elem-tag etag-ts">TS</span>
-                            <div class="elem-title">Topic Sentence — ประโยคหัวข้อ</div>
-                            <div class="elem-desc">
-                                ประโยคที่แนะนำสิ่งที่คุณกำลังจะอธิบาย โดยให้ <em>topic</em> (หัวข้อ) และ <em>controlling idea</em> (แนวคิดหลักที่ต้องการสื่อเกี่ยวกับหัวข้อนั้น)
-                            </div>
-                            <div class="elem-examples">
-                                <p>"Exciting events are one way for companies to gain interest in their products."</p>
-                                <p>"Word of mouth is a useful and inexpensive way to advertise."</p>
-                            </div>
+                <div class="elem-row">
+                    <div class="elem-side"><div class="elem-stripe stripe-ts"></div></div>
+                    <div class="elem-body">
+                        <span class="elem-tag etag-ts">TS</span>
+                        <div class="elem-title">Topic Sentence — ประโยคหัวข้อ</div>
+                        <div class="elem-desc">ประโยคที่แนะนำสิ่งที่คุณกำลังจะอธิบาย โดยให้ <em>topic</em> (หัวข้อ) และ <em>controlling idea</em> (แนวคิดหลักที่ต้องการสื่อเกี่ยวกับหัวข้อนั้น)</div>
+                        <div class="elem-examples">
+                            <p>"Exciting events are one way for companies to gain interest in their products."</p>
+                            <p>"Word of mouth is a useful and inexpensive way to advertise."</p>
                         </div>
                     </div>
+                </div>
 
-                    <!-- SUPPORTING SENTENCES -->
-                    <div class="elem-row">
-                        <div class="elem-side">
-                            <div class="elem-stripe stripe-ss"></div>
-                        </div>
-                        <div class="elem-body">
-                            <span class="elem-tag etag-ss">SS</span>
-                            <div class="elem-title">Supporting Sentences — ประโยคสนับสนุน</div>
-                            <div class="elem-desc">
-                                ช่วยให้ผู้อ่านเข้าใจหัวข้อ โดยใช้คำพรรณนา (adjectives) และรายละเอียดต่าง ๆ เพื่อสร้างภาพที่ชัดเจนของหัวข้อ
-                            </div>
-                            <div class="elem-examples">
-                                <p>"Felix Baumgartner's jump from space was very <strong>exciting</strong>."</p>
-                                <p>"He traveled more than 1,300 kilometers per hour in a spacesuit with Red Bull™'s name on it."</p>
-                                <p>"The Blendtec™ video suddenly became <strong>extremely popular</strong> online."</p>
-                                <p>"People were surprised to see a blender <strong>cut a smartphone into small pieces</strong>."</p>
-                            </div>
+                <div class="elem-row">
+                    <div class="elem-side"><div class="elem-stripe stripe-ss"></div></div>
+                    <div class="elem-body">
+                        <span class="elem-tag etag-ss">SS</span>
+                        <div class="elem-title">Supporting Sentences — ประโยคสนับสนุน</div>
+                        <div class="elem-desc">ช่วยให้ผู้อ่านเข้าใจหัวข้อ โดยใช้คำพรรณนา (adjectives) และรายละเอียดต่าง ๆ เพื่อสร้างภาพที่ชัดเจนของหัวข้อ</div>
+                        <div class="elem-examples">
+                            <p>"Felix Baumgartner's jump from space was very <strong>exciting</strong>."</p>
+                            <p>"He traveled more than 1,300 kilometers per hour in a spacesuit with Red Bull™'s name on it."</p>
+                            <p>"The Blendtec™ video suddenly became <strong>extremely popular</strong> online."</p>
+                            <p>"People were surprised to see a blender <strong>cut a smartphone into small pieces</strong>."</p>
                         </div>
                     </div>
+                </div>
 
-                    <!-- CONCLUDING SENTENCE -->
-                    <div class="elem-row">
-                        <div class="elem-side">
-                            <div class="elem-stripe stripe-cs"></div>
-                        </div>
-                        <div class="elem-body">
-                            <span class="elem-tag etag-cs">CS</span>
-                            <div class="elem-title">Concluding Sentence — ประโยคสรุป</div>
-                            <div class="elem-desc">
-                                สรุปแนวคิดทั้งหมดของย่อหน้า เป็นประโยคปิดที่รวบรวมใจความสำคัญไว้
-                            </div>
-                            <div class="elem-examples">
-                                <p>"Because many people saw the video of Baumgartner's jump, they connected Red Bull™ with excitement."</p>
-                                <p>"The company sold more blenders because people were talking about their product."</p>
-                            </div>
+                <div class="elem-row">
+                    <div class="elem-side"><div class="elem-stripe stripe-cs"></div></div>
+                    <div class="elem-body">
+                        <span class="elem-tag etag-cs">CS</span>
+                        <div class="elem-title">Concluding Sentence — ประโยคสรุป</div>
+                        <div class="elem-desc">สรุปแนวคิดทั้งหมดของย่อหน้า เป็นประโยคปิดที่รวบรวมใจความสำคัญไว้</div>
+                        <div class="elem-examples">
+                            <p>"Because many people saw the video of Baumgartner's jump, they connected Red Bull™ with excitement."</p>
+                            <p>"The company sold more blenders because people were talking about their product."</p>
                         </div>
                     </div>
                 </div>
@@ -707,190 +631,182 @@
     </div>
 
     <!-- ===== PAGE 3: ACTIVITY A — MODEL PARAGRAPH ===== -->
-    <div class="slide" id="slide-3">
+    <div class="slide" id="slide-2">
         <div class="slide-inner">
-            <div class="section">
-                <div class="sec-header">
-                    <div class="sec-icon rose">✍️</div>
-                    <h2>Activity A: Writing Model
-                        <span class="thai-sm">กิจกรรม A — อ่านย่อหน้าตัวอย่างและระบุประเภทประโยค</span>
-                    </h2>
-                </div>
+            <div class="sec-header">
+                <div class="sec-icon rose">✍️</div>
+                <h2>Activity A: Writing Model
+                    <span class="thai-sm">กิจกรรม A — อ่านย่อหน้าตัวอย่างและระบุประเภทประโยค</span>
+                </h2>
+            </div>
 
-                <p class="activity-instruction">
-                    <strong>A. WRITING MODEL</strong> — Read the model paragraph below. Label the circled parts of the paragraph. Write <em>TS</em> (topic sentence), <em>SS</em> (supporting sentence), or <em>CS</em> (concluding sentence).
-                </p>
-                <p class="activity-instruction-thai">
-                    อ่านย่อหน้าตัวอย่างด้านล่าง แล้วระบุส่วนที่วงกลมไว้ว่าเป็น TS (ประโยคหัวข้อ), SS (ประโยคสนับสนุน) หรือ CS (ประโยคสรุป)
-                </p>
+            <p class="activity-instruction">
+                <strong>A. WRITING MODEL</strong> — Read the model paragraph below. Label the circled parts of the paragraph. Write <em>TS</em> (topic sentence), <em>SS</em> (supporting sentence), or <em>CS</em> (concluding sentence).
+            </p>
+            <p class="activity-instruction-thai">
+                อ่านย่อหน้าตัวอย่างด้านล่าง แล้วระบุส่วนที่วงกลมไว้ว่าเป็น TS (ประโยคหัวข้อ), SS (ประโยคสนับสนุน) หรือ CS (ประโยคสรุป)
+            </p>
 
-                <!-- LEGEND -->
-                <div class="legend-bar">
-                    <div class="leg-item"><span class="leg-bar lb-ts"></span> TS = Topic Sentence (ประโยคหัวข้อ)</div>
-                    <div class="leg-item"><span class="leg-bar lb-ss"></span> SS = Supporting Sentence (ประโยคสนับสนุน)</div>
-                    <div class="leg-item"><span class="leg-bar lb-cs"></span> CS = Concluding Sentence (ประโยคสรุป)</div>
-                </div>
+            <div class="legend-bar">
+                <div class="leg-item"><span class="leg-bar lb-ts"></span> TS = Topic Sentence</div>
+                <div class="leg-item"><span class="leg-bar lb-ss"></span> SS = Supporting Sentence</div>
+                <div class="leg-item"><span class="leg-bar lb-cs"></span> CS = Concluding Sentence</div>
+            </div>
 
-                <!-- MODEL PARAGRAPH -->
-                <div class="para-card">
-                    <div class="para-text">
-                        <span class="hl hl-ts">Psychologists say that "social proof" influences us.<span class="hl-tag ht-ts">TS</span></span>
-                        Social proof is how other people's actions influence us. When we are not sure what to do, we look at what others are doing. The actions of other people are the "proof" of the right thing to do.
-                        <span class="hl hl-ss">One example of this is a sidewalk experiment.<span class="hl-tag ht-ss">SS</span></span>
-                        If you stand still on a busy sidewalk and look up, no one will copy your actions. As one person, you probably won't influence others. But social researchers discovered something interesting in New York City.
-                        <span class="hl hl-ss">When a group of four people looked up at the sky on a busy sidewalk, 80% of the passersby looked up also.<span class="hl-tag ht-ss">SS</span></span>
-                        The passersby thought the four people must know something special.
-                        <span class="hl hl-cs">A group of people influences the behavior of others.<span class="hl-tag ht-cs">CS</span></span>
-                    </div>
+            <div class="para-card">
+                <div class="para-text">
+                    <span class="hl hl-ts">Psychologists say that "social proof" influences us.<span class="hl-tag ht-ts">TS</span></span>
+                    Social proof is how other people's actions influence us. When we are not sure what to do, we look at what others are doing. The actions of other people are the "proof" of the right thing to do.
+                    <span class="hl hl-ss">One example of this is a sidewalk experiment.<span class="hl-tag ht-ss">SS</span></span>
+                    If you stand still on a busy sidewalk and look up, no one will copy your actions. As one person, you probably won't influence others. But social researchers discovered something interesting in New York City.
+                    <span class="hl hl-ss">When a group of four people looked up at the sky on a busy sidewalk, 80% of the passersby looked up also.<span class="hl-tag ht-ss">SS</span></span>
+                    The passersby thought the four people must know something special.
+                    <span class="hl hl-cs">A group of people influences the behavior of others.<span class="hl-tag ht-cs">CS</span></span>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ===== PAGE 4: ANSWER BREAKDOWN ===== -->
-    <div class="slide" id="slide-4">
+    <div class="slide" id="slide-3">
         <div class="slide-inner">
-            <div class="section">
-                <div class="sec-header">
-                    <div class="sec-icon rose">✅</div>
-                    <h2>เฉลยพร้อมคำอธิบาย
-                        <span class="thai-sm">Answer Breakdown — คำตอบพร้อมเหตุผล</span>
-                    </h2>
-                </div>
-
-                <div class="answers-grid">
-                    <!-- ANSWER 1 -->
-                    <div class="ans-card">
-                        <div class="ans-num an-ts">1</div>
-                        <div class="ans-content">
-                            <div class="ans-type at-ts">TS — Topic Sentence</div>
-                            <div class="ans-sentence">"Psychologists say that 'social proof' influences us."</div>
-                            <div class="ans-reason">
-                                This is the topic sentence because it introduces the main topic ("social proof") and the controlling idea (that it "influences us").
-                                <span class="thai">นี่คือ Topic Sentence เพราะเป็นประโยคที่แนะนำหัวข้อหลัก ("social proof") และแนวคิดควบคุม (ว่ามัน "มีอิทธิพลต่อเรา") ย่อหน้าทั้งหมดจะอธิบายและสนับสนุนประโยคนี้</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ANSWER 2 -->
-                    <div class="ans-card">
-                        <div class="ans-num an-ss">2</div>
-                        <div class="ans-content">
-                            <div class="ans-type at-ss">SS — Supporting Sentence</div>
-                            <div class="ans-sentence">"One example of this is a sidewalk experiment."</div>
-                            <div class="ans-reason">
-                                This is a supporting sentence because it introduces a specific example (the sidewalk experiment) that helps explain the topic.
-                                <span class="thai">นี่คือ Supporting Sentence เพราะเป็นประโยคที่ยกตัวอย่างเฉพาะ (การทดลองบนทางเท้า) เพื่อช่วยอธิบายหัวข้อ social proof ให้ชัดเจนขึ้น</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ANSWER 3 -->
-                    <div class="ans-card">
-                        <div class="ans-num an-ss">3</div>
-                        <div class="ans-content">
-                            <div class="ans-type at-ss">SS — Supporting Sentence</div>
-                            <div class="ans-sentence">"When a group of four people looked up at the sky on a busy sidewalk, 80% of the passersby looked up also."</div>
-                            <div class="ans-reason">
-                                This is a supporting sentence because it provides a specific detail and result from the experiment — showing concrete evidence that social proof works.
-                                <span class="thai">นี่คือ Supporting Sentence เพราะให้รายละเอียดเฉพาะเจาะจงและผลลัพธ์จากการทดลอง — แสดงหลักฐานที่ชัดเจนว่า social proof ได้ผลจริง (80% ของคนที่เดินผ่านก็เงยหน้ามองตาม)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ANSWER 4 -->
-                    <div class="ans-card">
-                        <div class="ans-num an-cs">4</div>
-                        <div class="ans-content">
-                            <div class="ans-type at-cs">CS — Concluding Sentence</div>
-                            <div class="ans-sentence">"A group of people influences the behavior of others."</div>
-                            <div class="ans-reason">
-                                This is the concluding sentence because it summarizes the main idea of the entire paragraph — that groups of people can influence others' behavior.
-                                <span class="thai">นี่คือ Concluding Sentence เพราะเป็นประโยคที่สรุปใจความสำคัญของทั้งย่อหน้า — คือ กลุ่มคนสามารถมีอิทธิพลต่อพฤติกรรมของคนอื่นได้ ซึ่งเป็นการปิดท้ายเรื่อง social proof</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FOOTER -->
-                <footer class="footer">
-                    <p>Source: Q Skills for Success — Unit 1, Page 18 · Writing: Writing a Descriptive Paragraph</p>
-                </footer>
+            <div class="sec-header">
+                <div class="sec-icon rose">✅</div>
+                <h2>เฉลยพร้อมคำอธิบาย
+                    <span class="thai-sm">Answer Breakdown — คำตอบพร้อมเหตุผล</span>
+                </h2>
             </div>
+
+            <div class="answers-grid">
+                <div class="ans-card">
+                    <div class="ans-num an-ts">1</div>
+                    <div class="ans-content">
+                        <div class="ans-type at-ts">TS — Topic Sentence</div>
+                        <div class="ans-sentence">"Psychologists say that 'social proof' influences us."</div>
+                        <div class="ans-reason">
+                            This is the topic sentence because it introduces the main topic ("social proof") and the controlling idea (that it "influences us").
+                            <span class="thai">นี่คือ Topic Sentence เพราะเป็นประโยคที่แนะนำหัวข้อหลัก ("social proof") และแนวคิดควบคุม (ว่ามัน "มีอิทธิพลต่อเรา") ย่อหน้าทั้งหมดจะอธิบายและสนับสนุนประโยคนี้</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ans-card">
+                    <div class="ans-num an-ss">2</div>
+                    <div class="ans-content">
+                        <div class="ans-type at-ss">SS — Supporting Sentence</div>
+                        <div class="ans-sentence">"One example of this is a sidewalk experiment."</div>
+                        <div class="ans-reason">
+                            This is a supporting sentence because it introduces a specific example (the sidewalk experiment) that helps explain the topic.
+                            <span class="thai">นี่คือ Supporting Sentence เพราะเป็นประโยคที่ยกตัวอย่างเฉพาะ (การทดลองบนทางเท้า) เพื่อช่วยอธิบายหัวข้อ social proof ให้ชัดเจนขึ้น</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ans-card">
+                    <div class="ans-num an-ss">3</div>
+                    <div class="ans-content">
+                        <div class="ans-type at-ss">SS — Supporting Sentence</div>
+                        <div class="ans-sentence">"When a group of four people looked up at the sky on a busy sidewalk, 80% of the passersby looked up also."</div>
+                        <div class="ans-reason">
+                            This is a supporting sentence because it provides a specific detail and result from the experiment — showing concrete evidence that social proof works.
+                            <span class="thai">นี่คือ Supporting Sentence เพราะให้รายละเอียดเฉพาะเจาะจงและผลลัพธ์จากการทดลอง — แสดงหลักฐานที่ชัดเจนว่า social proof ได้ผลจริง (80% ของคนที่เดินผ่านก็เงยหน้ามองตาม)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ans-card">
+                    <div class="ans-num an-cs">4</div>
+                    <div class="ans-content">
+                        <div class="ans-type at-cs">CS — Concluding Sentence</div>
+                        <div class="ans-sentence">"A group of people influences the behavior of others."</div>
+                        <div class="ans-reason">
+                            This is the concluding sentence because it summarizes the main idea of the entire paragraph — that groups of people can influence others' behavior.
+                            <span class="thai">นี่คือ Concluding Sentence เพราะเป็นประโยคที่สรุปใจความสำคัญของทั้งย่อหน้า — คือ กลุ่มคนสามารถมีอิทธิพลต่อพฤติกรรมของคนอื่นได้ ซึ่งเป็นการปิดท้ายเรื่อง social proof</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <p>Source: Q Skills for Success — Unit 1, Page 18 · Writing: Writing a Descriptive Paragraph</p>
+            </footer>
         </div>
     </div>
 
     <!-- ===== NAVIGATION BAR ===== -->
     <nav class="nav-bar">
-        <button class="nav-btn" id="prevBtn" onclick="changePage(-1)" disabled>← ก่อนหน้า</button>
-        <div class="nav-indicator">
-            <div class="nav-dot active" onclick="goToPage(0)"></div>
-            <div class="nav-dot" onclick="goToPage(1)"></div>
-            <div class="nav-dot" onclick="goToPage(2)"></div>
-            <div class="nav-dot" onclick="goToPage(3)"></div>
+        <button class="nav-btn" id="prevBtn" disabled>&#8592; ก่อนหน้า</button>
+        <div class="nav-dots" id="navDots">
+            <div class="nav-dot active" data-index="0"></div>
+            <div class="nav-dot" data-index="1"></div>
+            <div class="nav-dot" data-index="2"></div>
+            <div class="nav-dot" data-index="3"></div>
         </div>
         <span class="page-label" id="pageLabel">1 / 4</span>
-        <button class="nav-btn" id="nextBtn" onclick="changePage(1)">ถัดไป →</button>
+        <button class="nav-btn" id="nextBtn">ถัดไป &#8594;</button>
     </nav>
 
     <script>
-        let currentPage = 0;
-        let isAnimating = false;
-        const totalPages = 4;
         const slides = document.querySelectorAll('.slide');
-        const dots = document.querySelectorAll('.nav-dot');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const pageLabel = document.getElementById('pageLabel');
+        const dots   = document.querySelectorAll('.nav-dot');
+        const prev   = document.getElementById('prevBtn');
+        const next   = document.getElementById('nextBtn');
+        const label  = document.getElementById('pageLabel');
+        const total  = slides.length;
+        let current  = 0;
 
-        function goToPage(index) {
-            if (index < 0 || index >= totalPages || index === currentPage || isAnimating) return;
-            isAnimating = true;
+        function goTo(index) {
+            if (index < 0 || index >= total || index === current) return;
 
-            const oldPage = currentPage;
-            const goingForward = index > oldPage;
+            const direction = index > current ? 'enter-forward' : 'enter-backward';
 
-            // Exit current slide with direction
-            slides[oldPage].classList.remove('active');
-            slides[oldPage].classList.add(goingForward ? 'exit-left' : 'exit-right');
+            // hide old slide instantly
+            slides[current].classList.remove('active', 'enter-forward', 'enter-backward');
 
-            // Reset scroll position of new slide
+            // show new slide with animation
+            slides[index].classList.remove('enter-forward', 'enter-backward');
             slides[index].scrollTop = 0;
 
-            // Activate new slide
-            currentPage = index;
-            slides[currentPage].classList.add('active');
+            // force reflow so the animation class triggers fresh
+            void slides[index].offsetWidth;
 
-            // Re-trigger animations
-            const animated = slides[currentPage].querySelectorAll('.header, .objective, .section, .footer');
-            animated.forEach(el => {
-                el.style.animation = 'none';
-                el.offsetHeight;
-                el.style.animation = '';
-            });
+            slides[index].classList.add('active', direction);
 
-            // Update UI
-            dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
-            prevBtn.disabled = currentPage === 0;
-            nextBtn.disabled = currentPage === totalPages - 1;
-            pageLabel.textContent = (currentPage + 1) + ' / ' + totalPages;
+            current = index;
 
-            // Clean up old slide after transition
-            setTimeout(() => {
-                slides[oldPage].classList.remove('exit-left', 'exit-right');
-                isAnimating = false;
-            }, 500);
+            // update nav UI
+            dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            prev.disabled = current === 0;
+            next.disabled = current === total - 1;
+            label.textContent = (current + 1) + ' / ' + total;
         }
 
-        function changePage(dir) {
-            goToPage(currentPage + dir);
-        }
+        // button clicks
+        prev.addEventListener('click', () => goTo(current - 1));
+        next.addEventListener('click', () => goTo(current + 1));
 
-        // Keyboard navigation
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changePage(1);
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changePage(-1);
+        // dot clicks
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => goTo(Number(dot.dataset.index)));
         });
+
+        // keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+            if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(current - 1);
+        });
+
+        // swipe support for touch
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 60) {
+                goTo(current + (diff > 0 ? 1 : -1));
+            }
+        }, { passive: true });
     </script>
 
 </body>
